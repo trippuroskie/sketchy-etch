@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sketchy Etch Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a public benchmark results page in the manner of an AI model leaderboard site
+   IDEA a clean research dashboard; the drawings stay on grey toy screens, everything else is neutral
+   PICTURE accuracy vs cost scatter with the attractive quadrant shaded, then one bar card per metric
+   COLOUR neutral grey ground, white cards, ink; model hues only on marks; one red for the brand mark
+   TYPE Inter throughout, JetBrains Mono for figures in tiles
+   LAYOUT sticky nav; hero + KPI strip; scatter card beside ranked table; 4 metric cards; cards stack below 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#0b0c0f);--card:light-dark(#ffffff,#15171b);--ink:light-dark(#0f1115,#eceef2);--muted:light-dark(#5f6672,#9aa1ad);--faint:light-dark(#8a909b,#6d7480);
+--line:light-dark(#e3e6eb,#262a31);--grid:light-dark(#eef0f3,#1e2127);--hover:light-dark(#f7f8fa,#1b1e23);--brand:#d1242f;--screen:#dcdcd7;--good:light-dark(rgb(16 150 72/.07),rgb(40 200 110/.08));
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#e09a00,#d28e05);--s5:light-dark(#e2689b,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;letter-spacing:-.015em;line-height:1.2}
+h1{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:26ch;line-height:1.12}
+h2{font-size:20px;font-weight:650}
+h3{font-size:15px;font-weight:600}
+p{margin:.4em 0}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:56px}
+.mark{flex:none;display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.mark i{width:22px;height:16px;border-radius:4px;background:var(--brand);position:relative}
+.mark i::after{content:"";position:absolute;inset:3px 4px;background:var(--screen);border-radius:2px}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;flex:0 1 auto}
+.links a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:6px;white-space:nowrap}
+.links a:hover{color:var(--ink);background:var(--hover)}
+header{padding-block:40px 28px}
+.lede{color:var(--muted);font-size:16px;max-width:72ch;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{color:var(--muted);font-size:13px}
+section{padding-block:12px 28px}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.shead p{color:var(--muted);font-size:14px;max-width:80ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3+p{color:var(--muted);font-size:13px;margin:2px 0 12px}
+.g2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.g3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.g4{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.g2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1180px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fig{position:relative;height:440px}
+.fig.sm{height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--ink)}
+svg .ax{fill:var(--faint)}
+svg .lab{font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.bars{display:grid;grid-template-columns:max-content minmax(40px,1fr) max-content;gap:7px 10px;align-items:center;font-size:13px}
+.br{display:contents}
+.br .n{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.track{position:relative;height:18px;background:var(--grid);border-radius:4px}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.track u{position:absolute;top:8px;height:2px;background:var(--ink);opacity:.55}
+.track u::before,.track u::after{content:"";position:absolute;top:-4px;width:1.5px;height:10px;background:var(--ink)}
+.track u::after{right:0}
+.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;font-weight:600;color:var(--muted);background:var(--hover)}
+tbody tr:hover{background:var(--hover)}
+tbody tr:last-child td{border-bottom:0}
+#lb th,#lb td{padding:10px 6px}
+#lb .rank{width:1.5em}
+.sortable th{cursor:pointer;user-select:none}
+.sortable th[aria-sort]::after{content:" ↓";color:var(--ink)}
+.sortable th[aria-sort=ascending]::after{content:" ↑"}
+.rank{color:var(--faint);width:2em;display:inline-block}
+.heat{table-layout:fixed;min-width:760px}
+.heat th:first-child,.heat td:first-child{width:170px}
+.heat td.c{text-align:center;font-weight:600;border:2px solid var(--card);border-radius:6px}
+.heat th{text-align:center}
+.seg{display:inline-flex;background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{font:500 13px Inter,sans-serif;padding:6px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:500 13px Inter,sans-serif;padding:7px 13px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.prompt{font-size:15px;color:var(--muted);margin:14px 0 4px;max-width:80ch}
+.prompt b{color:var(--ink);font-weight:600}
+.gal{display:grid;gap:14px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
+@media(min-width:960px){.mrow{grid-template-columns:200px minmax(0,1fr);align-items:center}}
+.mname{display:grid;gap:2px}
+.mname h3{display:flex;align-items:center;gap:8px}
+.mname span{color:var(--muted);font-size:13px}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{margin:0;cursor:pointer;border-radius:8px;border:1px solid var(--line);overflow:hidden;background:var(--card);transition:border-color .15s,box-shadow .15s}
+.tile:hover,.tile:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 4px 14px rgb(0 0 0/.12)}
+.tile canvas{display:block;width:100%;aspect-ratio:16/10;image-rendering:pixelated;background:var(--screen)}
+.tile figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;font:500 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted);border-top:1px solid var(--line)}
+.tile figcaption b{color:var(--ink);font-weight:500}
+.tile.cut canvas{opacity:.55}
+.tag{font:600 11px Inter,sans-serif;padding:1px 6px;border-radius:4px;background:var(--grid);color:var(--muted)}
+.methods p,.methods li{max-width:70ch;font-size:14px}
+.methods ul{padding-left:18px;margin:.4em 0}
+.methods li{margin:.3em 0}
+.small{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+footer{padding-block:24px 48px;color:var(--faint);font-size:13px;border-top:1px solid var(--line);margin-top:12px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--card);color:var(--ink);max-width:min(960px,94vw);width:100%;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(10 12 16/.6);backdrop-filter:blur(2px)}
+.dbox{padding:20px}
+.dbox canvas{display:block;width:100%;aspect-ratio:16/10;image-rendering:pixelated;border-radius:8px;background:var(--screen);margin-top:14px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.btn{font:500 13px Inter,sans-serif;min-height:34px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ctrls input[type=range]{flex:1;min-width:140px;accent-color:var(--brand)}
+.judges{display:grid;gap:8px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.judges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.judge{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.judge b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.judge .sc{font:600 15px Inter,sans-serif;margin:2px 0 4px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:6px;max-width:260px;z-index:9;box-shadow:0 4px 14px rgb(0 0 0/.2)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 8px}.runs{gap:6px}.tile figcaption{font-size:11px;padding:5px 6px}.fig{height:360px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="pad"><div class="wrap">
+  <div class="mark"><i></i>Sketchy Etch</div>
+  <div class="links"><a href="#leaderboard">Leaderboard</a><a href="#metrics">Metrics</a><a href="#prompts">By prompt</a><a href="#gallery">Drawings</a><a href="#consistency">Consistency</a><a href="#methodology">Methodology</a></div>
+</div></nav>
+
+<header class="pad"><div class="wrap">
+  <h1 id="headline">Seven AI models drew on Sketchy Etch</h1>
+  <p class="lede">Each model drives Sketchy Etch, a virtual line-drawing toy, through tool calls: two knobs, one unbroken line, a 320×200 screen and no undo. Six prompts, three runs each, every drawing scored by three vision-model judges for correctness and, separately, for detail.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="pad" id="leaderboard"><div class="wrap g2">
+  <div class="card">
+    <h3 id="scatterTitle">Correctness vs cost per drawing</h3>
+    <p>Mean judge correctness (1–10) against average spend per drawing, log scale. Whiskers are 95% intervals over the six prompts. The shaded corner is above-median correctness at below-median cost.</p>
+    <div class="fig" id="mainScatter"><svg></svg></div>
+  </div>
+  <div class="card">
+    <h3>Leaderboard</h3>
+    <p>Ranked by correctness. Click a column to sort.</p>
+    <div class="scroll"><table class="sortable" id="lb"></table></div>
+  </div>
+</div></section>
+
+<section class="pad" id="metrics"><div class="wrap">
+  <div class="shead"><div><h2 id="metricsTitle">Key metrics</h2><p>Each card is sorted best first. Correctness bars show 95% intervals.</p></div></div>
+  <div class="g4" id="cards"></div>
+  <div class="g3" style="margin-top:16px">
+    <div class="card"><h3>Correctness vs time</h3><p>Mean seconds from first tool call to submit, log scale.</p><div class="fig sm" id="sTime"><svg></svg></div></div>
+    <div class="card"><h3>Time vs cost</h3><p>Both axes log scale. Bottom left is fast and cheap.</p><div class="fig sm" id="sTimeCost"><svg></svg></div></div>
+    <div class="card"><h3>Detail vs correctness</h3><p>Scored separately; a clean minimal drawing can still score 10 on correctness.</p><div class="fig sm" id="sDetail"><svg></svg></div></div>
+  </div>
+</div></section>
+
+<section class="pad" id="prompts"><div class="wrap">
+  <div class="shead"><div><h2 id="heatTitle">Scores by prompt</h2><p>Mean of three runs and three judges per cell. Prompts ordered easiest to hardest.</p></div>
+    <div class="seg" id="heatMode"><button aria-pressed="true" data-k="c">Correctness</button><button aria-pressed="false" data-k="d">Detail</button></div></div>
+  <div class="card" style="padding:8px"><div class="scroll"><table class="heat" id="heat"></table></div></div>
+</div></section>
+
+<section class="pad" id="gallery"><div class="wrap">
+  <div class="shead"><div><h2>Every drawing</h2><p>Three runs per model. Click a drawing to replay it stroke by stroke and read each judge's reasoning.</p></div></div>
+  <div class="tabs" id="tabs"></div>
+  <p class="prompt" id="promptText"></p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="pad" id="consistency"><div class="wrap">
+  <div class="shead"><div><h2 id="consTitle">Run-to-run consistency</h2><p>Same model, same prompt, three runs. Variation is the coefficient of variation (standard deviation ÷ mean), averaged over prompts; lower is steadier. Overlap is the share of ink landing in the same place across runs (Dice score, lines thickened by 2px).</p></div></div>
+  <div class="card" style="padding:0"><div class="scroll"><table id="cons"></table></div></div>
+</div></section>
+
+<section class="pad methods" id="methodology"><div class="wrap g2">
+  <div class="card">
+    <h2>Methodology</h2>
+    <ul>
+      <li>Every model ran in the same OpenRouter harness with the same four tools (get_task, turn_knobs, inspect_screen, submit), provider default settings and a one-line instruction.</li>
+      <li>Limits per drawing: 1,500 relative pen steps, 20 screen inspections, 60 requests and a $1 spend cap. Runs stopped by a limit count as incomplete.</li>
+      <li>Three judges score each drawing: Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Neon. Each marks the prompt's required features and gives two independent 1–10 scores, correctness and detail.</li>
+      <li>Intervals are 95% intervals over the six per-prompt means, so one lucky prompt can't carry a model.</li>
+    </ul>
+    <h3 style="margin-top:16px">Prompts</h3>
+    <ul id="promptList"></ul>
+  </div>
+  <div class="card">
+    <h2>Checking the judges</h2>
+    <p>Before scoring everything, one person rated a blind, stratified sample of 30 drawings. The judges ranked drawings broadly the same way (rank correlation 0.68 for correctness) but scored 2.6 to 3.9 points more generously. The biggest gap was on clean but minimal drawings, which the person scored low and the judges high, so detail is reported as its own score rather than folded into correctness.</p>
+    <h3 style="margin-top:16px">Do judges favour their own model?</h3>
+    <p class="small">Each judge's correctness score for its own model's drawings minus the other two judges' scores for the same drawings, compared with the same gap on other models' drawings.</p>
+    <div class="scroll"><table id="self"></table></div>
+    <h3 style="margin-top:16px">Notes</h3>
+    <ul id="notes" class="small"></ul>
+  </div>
+</div></section>
+
+<footer class="pad"><div class="wrap" id="foot">Sketchy Etch benchmark · unofficial</div></footer>
+
+<dialog id="zoom"><div class="dbox">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h3 id="zcap"></h3><div class="small" id="zsub"></div></div><button class="btn" id="zclose">Close</button></div>
+  <canvas id="replay" width="320" height="200"></canvas>
+  <div class="ctrls">
+    <button class="btn primary" id="play">Pause</button><button class="btn" id="restart">Restart</button>
+    <select class="btn" id="speed" aria-label="Speed"><option value="120">Slow</option><option value="400" selected>Normal</option><option value="1600">Fast</option><option value="1e9">Final</option></select>
+    <input type="range" id="scrub" min="0" value="0" aria-label="Position">
+  </div>
+  <div class="small" id="pos" style="margin-top:6px"></div>
+  <div class="judges" id="jrow"></div>
+</div></dialog>
+<div class="tip" id="tip" hidden></div>
+
+<script>{const t=new URLSearchParams(location.search).get('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}</script>
+<script src="data.js"></script>
+<script>
+{
+const NAMES={'anthropic/claude-opus-5.5':'Claude Opus 5.5','anthropic/claude-sonnet-5.5':'Claude Sonnet 5.5','google/gemini-4-neon':'Gemini 4 Neon','moonshotai/kimi-k3.1-pro':'Kimi K3.1 Pro','openai/gpt-6.2-sol':'GPT-6.2 Sol','qwen/qwen4-max':'Qwen4 Max','x-ai/grok-4.7':'Grok 4.7'};
+const TASKN={castle:'Castle',bicycle:'Bicycle',sailboat:'Sailboat',mountains:'Mountains',pelican:'Pelican on a bicycle',lighthouse:'Lighthouse and wave',cube:"Rubik's cube"};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const nm=m=>NAMES[m]||m.split('/').pop();
+const usd=x=>x==null?'—':x<0.1?'$'+x.toFixed(3):'$'+x.toFixed(2);
+const usdT=x=>'$'+(x<0.1?+x.toFixed(3):+x.toFixed(2));
+const sec=x=>x==null?'—':x<90?Math.round(x)+'s':(x/60).toFixed(1)+' min';
+const pct=v=>v==null?'—':Math.round(v*100)+'%';
+let D,colour={};
+const dotH=m=>`<span class="dot" style="background:${colour[m]}"></span>`;
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px'}
+const hideTip=()=>tip.hidden=true;
+
+function scale(d0,d1,r0,r1,log){const f=log?Math.log10:x=>x;const a=f(d0),b=f(d1);return v=>r0+(f(v)-a)/(b-a)*(r1-r0)}
+function ticks(lo,hi,log){if(log){const out=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++)for(const m of [1,2,3,5])if(m*10**e>=lo&&m*10**e<=hi)out.push(m*10**e);return out}
+ const span=hi-lo,step=[0.25,0.5,1,2,5,10].find(s=>span/s<=7)||20;const out=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)out.push(+v.toFixed(3));return out}
+function pad(lo,hi,log,f){if(log){const r=Math.log10(hi/lo)||1;return[lo/10**(r*f),hi*10**(r*f)]}const r=(hi-lo)||1;return[lo-r*f,hi+r*f]}
+const median=v=>{const s=[...v].sort((a,b)=>a-b);return s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2};
+
+// Labelled scatter. Each label tries right, left, above, below of its dot and takes the first spot that collides with nothing placed so far.
+function scatter(el,o){const svg=el.querySelector('svg');
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:46,r:14,t:18,b:38};const pts=D.models.filter(s=>o.x(s)!=null&&o.y(s)!=null);const ci=o.yci||(()=>0);
+  const [x0,x1]=pad(Math.min(...pts.map(o.x)),Math.max(...pts.map(o.x)),o.xlog,.14);const [y0,y1]=pad(Math.min(...pts.map(s=>o.y(s)-ci(s))),Math.max(...pts.map(s=>o.y(s)+ci(s))),o.ylog,.08);
+  const X=scale(x0,x1,m.l,W-m.r,o.xlog),Y=scale(y0,y1,H-m.b,m.t,o.ylog);
+  let xt=ticks(x0,x1,o.xlog),yt=ticks(y0,y1,o.ylog);if(W<480)xt=xt.filter((_,i)=>i%2===0);
+  let s='';
+  if(o.quad){const qx=X(median(pts.map(o.x))),qy=Y(median(pts.map(o.y)));s+=`<rect x="${m.l}" y="${m.t}" width="${qx-m.l}" height="${qy-m.t}" fill="var(--good)"/><text class="ax" x="${m.l+8}" y="${m.t+16}">Better and cheaper</text>`}
+  s+=yt.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text class="ax" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${o.ft(v)}</text>`).join('');
+  s+=xt.map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text class="ax" x="${X(v)}" y="${H-m.b+17}" text-anchor="middle">${o.fxt(v)}</text>`).join('');
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--line)"/><text class="ax" x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">${o.xl}</text><text class="ax" transform="translate(12 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  const P=pts.map(p=>({p,px:X(o.x(p)),py:Y(o.y(p)),label:nm(p.model)}));
+  const boxes=P.map(q=>({x:q.px-8,y:q.py-8,w:16,h:16}));const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  for(const q of [...P].sort((a,b)=>a.py-b.py)){const w=q.label.length*7.1+6,h=14;
+   const c=[[q.px+11,q.py-7,'start'],[q.px-11-w,q.py-7,'end'],[q.px-w/2,q.py-24,'mid'],[q.px-w/2,q.py+10,'mid'],[q.px+9,q.py-20,'start'],[q.px+9,q.py+6,'start'],[q.px-9-w,q.py-20,'end'],[q.px-9-w,q.py+6,'end']]
+    .map(([x,y,a])=>({x,y,w,h,a})).filter(b=>b.x>=m.l-4&&b.x+b.w<=W-2&&b.y>=2&&b.y+h<=H-m.b);
+   let pick=c.find(b=>!boxes.some(o2=>hit(b,o2)));
+   if(!pick){pick={x:q.px+14,y:q.py-7,w,h,lead:true};if(pick.x+w>W-2)pick.x=q.px-14-w;while(pick.y>m.t&&boxes.some(o2=>hit(pick,o2)))pick.y-=6}
+   boxes.push(pick);q.b=pick}
+  s+=P.map(q=>{const c=colour[q.p.model],e=ci(q.p),b=q.b;
+   return (e?`<line x1="${q.px}" x2="${q.px}" y1="${Y(o.y(q.p)-e)}" y2="${Y(o.y(q.p)+e)}" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity=".5"/>`:'')+
+   `<circle data-m="${esc(q.p.model)}" cx="${q.px}" cy="${q.py}" r="7" fill="${c}" stroke="var(--card)" stroke-width="2"/>`+
+   (b.lead?`<line x1="${q.px}" y1="${q.py}" x2="${b.x<q.px?b.x+b.w:b.x}" y2="${b.y+7}" stroke="var(--faint)"/>`:'')+`<text class="lab" x="${b.x+2}" y="${b.y+11}">${esc(q.label)}</text>`}).join('');
+  svg.innerHTML=s;
+  svg.querySelectorAll('circle').forEach(c=>{c.onpointermove=e=>{const p=D.models.find(q=>q.model===c.dataset.m);showTip(e,`<b>${esc(nm(p.model))}</b><br>${esc(o.xl)}: ${o.fx(o.x(p))}<br>${esc(o.yl)}: ${o.fy(o.y(p))}${o.yci?' ± '+o.yci(p).toFixed(2):''}`)};c.onpointerleave=hideTip});
+ };new ResizeObserver(draw).observe(el)}
+
+const COLS=[['Model',s=>nm(s.model),0],['Correctness',s=>s.correctness,-1,v=>v.toFixed(2)],['Detail',s=>s.detail,-1,v=>v.toFixed(2)],['Cost',s=>s.costPerDrawing,1,usd],['Time',s=>s.seconds,1,sec]];
+let sortI=1,sortDir=-1;
+function leaderboard(){const ms=[...D.models].sort((a,b)=>{const f=COLS[sortI][1];const A=f(a),B=f(b);return (A>B?1:A<B?-1:0)*(sortI===0?1:sortDir)});
+ const byC=[...D.models].sort((a,b)=>b.correctness-a.correctness);
+ document.getElementById('lb').innerHTML=`<thead><tr>${COLS.map((c,i)=>`<th data-i="${i}"${i===sortI?` aria-sort="${sortDir<0?'descending':'ascending'}"`:''}>${c[0]}</th>`).join('')}</tr></thead><tbody>`+
+  ms.map(s=>`<tr><td><span class="rank">${byC.indexOf(s)+1}</span>${dotH(s.model)} ${esc(nm(s.model))}</td>${COLS.slice(1).map(c=>`<td>${c[3](c[1](s),s)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ document.querySelectorAll('#lb th').forEach(th=>th.onclick=()=>{const i=+th.dataset.i;if(i===sortI)sortDir=-sortDir;else{sortI=i;sortDir=COLS[i][2]||1}leaderboard()})}
+
+function cards(){const defs=[['Correctness','Higher is better',s=>s.correctness,-1,v=>v.toFixed(1),10,s=>s.correctnessCi],['Detail','Higher is better',s=>s.detail,-1,v=>v.toFixed(1),10,s=>s.detailCi],
+  ['Cost per drawing','Lower is better · USD',s=>s.costPerDrawing,1,usd],['Time per drawing','Lower is better',s=>s.seconds,1,sec]];
+ document.getElementById('cards').innerHTML=defs.map(([t,sub,f,dir,fmt,max,ci])=>{const ms=[...D.models].sort((a,b)=>(f(a)-f(b))*dir);const top=max||Math.max(...ms.map(f))*1.04;
+  return `<div class="card"><h3>${t}</h3><p>${sub}</p><div class="bars">`+ms.map(s=>{const v=f(s),e=ci?ci(s):0;
+   return `<div class="br"><div class="n">${dotH(s.model)}${esc(nm(s.model))}</div><div class="track"><i style="width:${v/top*100}%;background:${colour[s.model]}"></i>${e?`<u style="left:${(v-e)/top*100}%;width:${Math.min(2*e,top-v+e)/top*100}%"></u>`:''}</div><div class="v">${fmt(v)}</div></div>`}).join('')+'</div></div>'}).join('')}
+
+const RAMP=['#e8f1fd','#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+function heat(k){const ms=[...D.models].sort((a,b)=>b.correctness-a.correctness);const vals=ms.flatMap(s=>D.tasks.map(t=>s.byTask[t]?.[k])).filter(v=>v!=null);
+ const lo=Math.min(...vals),hi=Math.max(...vals);const idx=v=>Math.min(RAMP.length-1,Math.floor((v-lo)/(hi-lo+1e-9)*RAMP.length));
+ const avg=t=>{const v=ms.map(s=>s.byTask[t]?.[k]).filter(x=>x!=null);return v.reduce((a,b)=>a+b,0)/v.length};const order=[...D.tasks].sort((a,b)=>avg(b)-avg(a));
+ document.getElementById('heat').innerHTML=`<thead><tr><th>Model</th>${order.map(t=>`<th>${esc(TASKN[t]||t)}</th>`).join('')}<th>Mean</th></tr></thead><tbody>`+
+  ms.map(s=>`<tr><td>${dotH(s.model)} ${esc(nm(s.model))}</td>${order.map(t=>{const v=s.byTask[t]?.[k];if(v==null)return '<td class="c">—</td>';const i=idx(v);
+   return `<td class="c" style="background:${RAMP[i]};color:${i<4?'#0e2a50':'#fff'}">${v.toFixed(1)}</td>`}).join('')}<td><b>${(k==='c'?s.correctness:s.detail).toFixed(1)}</b></td></tr>`).join('')+
+  `<tr><td class="small">Prompt mean</td>${order.map(t=>`<td class="small" style="text-align:center">${avg(t).toFixed(1)}</td>`).join('')}<td></td></tr></tbody>`;
+ const hard=order.at(-1),easy=order[0];
+ document.getElementById('heatTitle').textContent=k==='c'?`${TASKN[easy]} was easiest; ${TASKN[hard].toLowerCase()} was hardest`:`Most detail went into the ${TASKN[easy].toLowerCase()}, least into the ${TASKN[hard].toLowerCase()}`}
+
+// Same Bresenham walk and edge clamping as the benchmark's drawing.js, so canvases match the saved bitmaps.
+const W=320,H=200;
+function pixels(calls){const px=[],stepAt=[],callAt=[];let x=W/2,y=H/2,moves=0;
+ calls.forEach((f,c)=>{for(let i=0;i<f.length;i+=2){const ex=Math.max(0,Math.min(W-1,x+f[i])),ey=Math.max(0,Math.min(H-1,y+f[i+1]));if(ex===x&&ey===y)continue;moves++;
+  const ax=Math.abs(ex-x),ay=Math.abs(ey-y),sx=Math.sign(ex-x),sy=Math.sign(ey-y);let err=ax-ay;const push=()=>{px.push(y*W+x);stepAt.push(moves);callAt.push(c+1)};push();
+  while(x!==ex||y!==ey){const t=2*err;if(t>-ay){err-=ay;x+=sx}if(t<ax){err+=ax;y+=sy}push()}}});return{px,stepAt,callAt,moves}}
+function paint(ctx,img,px,n,pen){const d=img.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=220;d[i+2]=215;d[i+3]=255}
+ for(let i=0;i<n;i++){const o=px[i]*4;d[o]=d[o+1]=d[o+2]=45}if(pen&&n){const o=px[n-1]*4;d[o]=209;d[o+1]=36;d[o+2]=47}ctx.putImageData(img,0,0)}
+
+let task;
+function gallery(){document.getElementById('tabs').innerHTML=D.tasks.map(t=>`<button aria-pressed="${t===task}" data-t="${t}">${esc(TASKN[t]||t)}</button>`).join('');
+ document.getElementById('promptText').innerHTML='<b>Prompt:</b> '+esc(D.prompts[task]);
+ const ms=[...D.models].sort((a,b)=>(b.byTask[task]?.c??0)-(a.byTask[task]?.c??0));
+ document.getElementById('gal').innerHTML=ms.map(s=>{const runs=D.trials.filter(t=>t.model===s.model&&t.task===task).sort((a,b)=>a.rerun-b.rerun);const bt=s.byTask[task];
+  return `<div class="card mrow"><div class="mname"><h3>${dotH(s.model)}${esc(nm(s.model))}</h3>${bt?`<span>Correctness ${bt.c.toFixed(1)} · Detail ${bt.d.toFixed(1)}</span>`:''}</div><div class="runs">`+
+  runs.map(t=>`<figure class="tile${t.submitted?'':' cut'}" tabindex="0" data-id="${t.id}"><canvas width="320" height="200"></canvas><figcaption>${t.submitted?`<span>C <b>${t.correctness?.toFixed(1)??'–'}</b> · D <b>${t.detail?.toFixed(1)??'–'}</b>${t.rerun?' <span class="tag">rerun</span>':''}</span>`:`<span><span class="tag">stopped</span> ${esc(t.stopReason)}</span>`}<span>${usd(t.cost)} · ${sec(t.seconds)}</span></figcaption></figure>`).join('')+'</div></div>'}).join('');
+ document.querySelectorAll('#gal canvas').forEach(cv=>{const t=D.trials.find(q=>q.id===cv.parentElement.dataset.id);const ctx=cv.getContext('2d');const p=pixels(t.calls);paint(ctx,ctx.createImageData(W,H),p.px,p.px.length,false)})}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;task=b.dataset.t;gallery()};
+
+const zoom=document.getElementById('zoom'),rc=document.getElementById('replay'),rctx=rc.getContext('2d'),rimg=rctx.createImageData(W,H);
+let R={px:[]},shown=0,playing=false,last=0,raf=0;
+function rpaint(){paint(rctx,rimg,R.px,shown,true);document.getElementById('scrub').value=shown;
+ document.getElementById('pos').textContent=shown?`Move ${R.stepAt[shown-1]} of ${R.moves} · knob call ${R.callAt[shown-1]} of ${R.callAt.at(-1)}`:'Pen at start (160, 100)'}
+function frame(t){if(!playing)return;const dt=last?(t-last)/1000:0;last=t;shown=Math.min(R.px.length,shown+Math.max(1,Math.round(+document.getElementById('speed').value*dt)));rpaint();
+ if(shown>=R.px.length){setPlaying(false);return}raf=requestAnimationFrame(frame)}
+function setPlaying(on){playing=on;document.getElementById('play').textContent=on?'Pause':(shown>=R.px.length?'Replay':'Play');cancelAnimationFrame(raf);if(on){if(shown>=R.px.length)shown=0;last=0;raf=requestAnimationFrame(frame)}}
+function openTrial(id){const t=D.trials.find(q=>q.id===id);R=pixels(t.calls);
+ document.getElementById('zcap').textContent=`${nm(t.model)} · ${TASKN[t.task]||t.task}`;
+ document.getElementById('zsub').textContent=`${usd(t.cost)} · ${sec(t.seconds)} · ${t.moves} moves · ${t.inspections} inspections · ${t.requests} requests${t.servedBy?' · served by '+t.servedBy:''}`;
+ document.getElementById('jrow').innerHTML=Object.entries(t.judges||{}).map(([j,v])=>`<div class="judge"><b>${esc(nm(j))}</b><div class="sc">Correctness ${v.c} · Detail ${v.d}</div>${esc(v.r)}</div>`).join('')||(t.submitted?'':`<div class="judge">Stopped by ${esc(t.stopReason)} before submitting, so not scored.</div>`);
+ document.getElementById('scrub').max=R.px.length;shown=0;rpaint();zoom.showModal();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){shown=R.px.length;rpaint();setPlaying(false)}else setPlaying(true)}
+document.getElementById('gal').onclick=e=>{const f=e.target.closest('.tile');if(f)openTrial(f.dataset.id)};
+document.getElementById('gal').onkeydown=e=>{const f=e.target.closest('.tile');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTrial(f.dataset.id)}};
+document.getElementById('play').onclick=()=>setPlaying(!playing);
+document.getElementById('restart').onclick=()=>{shown=0;rpaint();setPlaying(true)};
+document.getElementById('scrub').oninput=e=>{setPlaying(false);shown=+e.target.value;rpaint()};
+document.getElementById('speed').onchange=()=>{if(!playing&&shown<R.px.length)setPlaying(true)};
+document.getElementById('zclose').onclick=()=>zoom.close();
+// #replay-<trial id> opens that drawing's replay, so a replay can be linked to directly.
+const openFromHash=()=>{const id=location.hash.match(/^#replay-(trial-[\w-]+)$/)?.[1];if(!id||!D?.trials.some(t=>t.id===id))return;openTrial(id);
+ if(new URLSearchParams(location.search).get('speed')==='final'){setPlaying(false);shown=R.px.length;rpaint();document.getElementById('play').textContent='Replay'}};addEventListener('hashchange',openFromHash);
+zoom.onclick=e=>{if(e.target===zoom)zoom.close()};zoom.onclose=()=>setPlaying(false);
+
+function consistency(){const ms=D.models.filter(s=>s.similarity!=null).sort((a,b)=>(a.cvCost+a.cvSeconds+a.cvMoves)-(b.cvCost+b.cvSeconds+b.cvMoves));
+ document.getElementById('cons').innerHTML=`<thead><tr><th>Model</th><th>Cost variation</th><th>Time variation</th><th>Moves variation</th><th>Requests variation</th><th>Drawing overlap</th><th>Providers seen</th></tr></thead><tbody>`+
+ ms.map(s=>`<tr><td>${dotH(s.model)} ${esc(nm(s.model))}</td><td>${pct(s.cvCost)}</td><td>${pct(s.cvSeconds)}</td><td>${pct(s.cvMoves)}</td><td>${pct(s.cvRequests)}</td><td>${pct(s.similarity)}</td><td title="${esc(s.providers.join(', '))}">${s.providers.length}</td></tr>`).join('')+'</tbody>';
+ document.getElementById('consTitle').textContent=`${nm(ms[0].model)} is the most repeatable; ${nm(ms.at(-1).model)} varies most from run to run`}
+
+function selfBias(){const rows=D.judges.map(j=>{const own=[],other=[];for(const t of D.trials){if(!t.judges?.[j])continue;const rest=Object.entries(t.judges).filter(([k])=>k!==j).map(([,v])=>v.c);if(!rest.length)continue;
+  (t.model===j?own:other).push(t.judges[j].c-rest.reduce((a,b)=>a+b,0)/rest.length)}const m=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;return{j,own:m(own),other:m(other)}}).filter(r=>r.own!=null);
+ const f=v=>(v>0?'+':'')+v.toFixed(2);
+ document.getElementById('self').innerHTML=`<thead><tr><th>Judge</th><th>Own drawings</th><th>Others</th><th>Self-preference</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${dotH(r.j)} ${esc(nm(r.j))}</td><td>${f(r.own)}</td><td>${f(r.other)}</td><td><b>${f(r.own-r.other)}</b></td></tr>`).join('')+'</tbody>'}
+
+(window.SKETCHY_DATA?Promise.resolve(window.SKETCHY_DATA):fetch('data.json').then(r=>r.json())).then(d=>{D=d;
+ D.models.forEach((s,i)=>colour[s.model]=`var(--s${i+1})`);task=D.tasks.includes('pelican')?'pelican':D.tasks[0];
+ const best=[...D.models].sort((a,b)=>b.correctness-a.correctness)[0],value=[...D.models].sort((a,b)=>b.correctness/b.costPerDrawing-a.correctness/a.costPerDrawing)[0],fast=[...D.models].sort((a,b)=>a.seconds-b.seconds)[0];
+ document.getElementById('headline').textContent=best.model===value.model?`${nm(best.model)} draws best and is the best value`:`${nm(best.model)} draws best; ${nm(value.model)} gets the most accuracy per dollar`;
+ document.getElementById('scatterTitle').textContent=`${nm(best.model)} scores ${best.correctness.toFixed(1)} at ${usd(best.costPerDrawing)} a drawing; ${nm(value.model)} scores ${value.correctness.toFixed(1)} at ${usd(value.costPerDrawing)}`;
+ document.getElementById('metricsTitle').textContent=`${nm(fast.model)} is fastest at ${sec(fast.seconds)} a drawing`;
+ const scored=D.trials.filter(t=>t.correctness!=null).length;
+ document.getElementById('kpis').innerHTML=[[D.models.length,'models'],[D.tasks.length,'prompts'],[D.trials.filter(t=>!t.rerun).length,'drawings'],[scored*D.judges.length,'judge scores'],['$'+D.totalCost.toFixed(2),'spent on drawing runs']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ const ft=v=>v.toFixed(Number.isInteger(v)?0:1);
+ scatter(document.getElementById('mainScatter'),{x:s=>s.costPerDrawing,y:s=>s.correctness,yci:s=>s.correctnessCi,xlog:true,quad:true,xl:'Cost per drawing (USD, log scale)',yl:'Correctness',fx:usd,fxt:usdT,fy:v=>v.toFixed(2),ft});
+ scatter(document.getElementById('sTime'),{x:s=>s.seconds,y:s=>s.correctness,xlog:true,xl:'Seconds per drawing (log)',yl:'Correctness',fx:sec,fxt:v=>v<90?v+'s':Math.round(v/60)+'m',fy:v=>v.toFixed(2),ft});
+ scatter(document.getElementById('sTimeCost'),{x:s=>s.costPerDrawing,y:s=>s.seconds,xlog:true,ylog:true,xl:'Cost per drawing (log)',yl:'Seconds (log)',fx:usd,fxt:usdT,fy:sec,ft:v=>v<90?v+'s':Math.round(v/60)+'m'});
+ scatter(document.getElementById('sDetail'),{x:s=>s.correctness,y:s=>s.detail,xl:'Correctness',yl:'Detail',fx:v=>v.toFixed(2),fxt:ft,fy:v=>v.toFixed(2),ft});
+ leaderboard();cards();heat('c');gallery();consistency();selfBias();
+ document.getElementById('heatMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#heatMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));heat(b.dataset.k)};
+ document.getElementById('promptList').innerHTML=D.tasks.map(t=>`<li><b>${esc(TASKN[t]||t)}</b>: ${esc(D.prompts[t])}</li>`).join('');
+ const cut=D.trials.filter(t=>!t.submitted),re=D.trials.filter(t=>t.rerun);
+ document.getElementById('notes').innerHTML=[...cut.map(t=>`<li>${esc(nm(t.model))}, ${esc((TASKN[t.task]||t.task).toLowerCase())}: stopped by ${esc(t.stopReason)} after ${usd(t.cost)}; counted as incomplete.</li>`),
+  re.length?`<li>${re.length} stopped run${re.length>1?'s were':' was'} rerun with a $3 cap and 150 requests. The rerun is scored in place of the stopped run, and both runs' spend is counted.</li>`:'',
+  `<li>The judges are three of the seven contestants; see the self-preference table above.</li>`,`<li>Costs are what OpenRouter billed at each provider's default settings.</li>`].join('');
+ openFromHash();
+ document.getElementById('foot').textContent=`Sketchy Etch benchmark · unofficial · data generated ${D.generated.slice(0,10)} · judges: ${D.judges.map(nm).join(', ')}`;
+}).catch(e=>{document.getElementById('headline').textContent='Could not load results: '+e.message});
+}
+</script>
+</body>
+</html>

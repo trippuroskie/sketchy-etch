@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "sketchy-etch-grok-4-7": {
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/benchmark/run.js",
+        "grok-4.7",
+        "castle",
+        "Cursor default settings · benchmark MCP tools only"
+      ]
+    },
+    "sketchy-etch-composer-2-5": {
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/benchmark/run.js",
+        "composer-2.5",
+        "castle",
+        "Cursor default settings · benchmark MCP tools only"
+      ]
+    },
+    "sketchy-etch-gemini-4-neon": {
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/benchmark/run.js",
+        "gemini-4-neon",
+        "castle",
+        "Cursor default settings · benchmark MCP tools only"
+      ]
+    }
+  }
+}

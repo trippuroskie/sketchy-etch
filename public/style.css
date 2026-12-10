@@ -1,0 +1,95 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: white;
+  overflow: clip;
+}
+
+.toy {
+  position: relative;
+  width: min(100vw, 112svh, 1050px);
+  aspect-ratio: 1500 / 1245;
+  isolation: isolate;
+  container-type: inline-size;
+  transform: perspective(1200px) rotateX(var(--pitch, 6deg)) rotateY(var(--yaw, 0deg));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The front photograph and the molded sidewall share one silhouette. */
+.toy::before, .toy::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.toy::before {
+  z-index: -2;
+  inset: 7.2% 6.35% 5.2% 6.35%;
+  border-radius: 1.1% / 1.5%;
+  background: linear-gradient(105deg, #7b1419, #b92025 5%, #8a1019 49%, #580b13 96%, #380a0e);
+  box-shadow: 0 .28cqw .32cqw #41070d66, .7cqw 1.6cqw 2.1cqw -.6cqw #3a272648;
+}
+.toy::after {
+  inset: 0;
+  z-index: -1;
+  background: url('/toy.jpg') center / 100% 100%;
+  clip-path: inset(6.8% 6.32% 6.86% 6.15% round .65cqw);
+}
+
+canvas, button { position: absolute; touch-action: none; }
+canvas {
+  left: 18.6%;
+  top: 21.7%;
+  width: 62.6%;
+  height: 53.4%;
+  border-radius: 3.6% / 5%;
+  cursor: crosshair;
+}
+
+button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knob {
+  top: 77.9%;
+  width: 11.25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  background: linear-gradient(160deg,#faf9fc,#c3bfc8 78%,#938e96);
+  box-shadow: .18cqw .45cqw .48cqw #3a030a85;
+}
+.knob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url('/toy.jpg') var(--face-x) 90.1% / 888.89% 737.78%;
+  transform: translateY(-6%) rotate(var(--angle, 0deg));
+}
+.knob:active { cursor: grabbing; }
+#horizontal { left: 7.1%; --face-x: 8%; }
+#vertical { left: 81.35%; --face-x: 91.66%; }
+#clear {
+  left: 34%;
+  width: 32%;
+  top: 81%;
+  height: 9%;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+button:focus-visible { outline: 3px solid #243d59; outline-offset: 3px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

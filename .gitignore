@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Benchmark trial output (regenerate with benchmark/*.js; the published summary lives in report/)
+runs/
+
+# Reference photos and video of the real toy (large, and copyrighted)
+references/
+
+# Photo of the real toy used by the drawing desk (copyrighted, shows a trademarked logo)
+public/toy.jpg
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
