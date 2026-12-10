@@ -33,11 +33,117 @@ body {
   background: linear-gradient(105deg, #7b1419, #b92025 5%, #8a1019 49%, #580b13 96%, #380a0e);
   box-shadow: 0 .28cqw .32cqw #41070d66, .7cqw 1.6cqw 2.1cqw -.6cqw #3a272648;
 }
-.toy::after {
+/* Photo frame: public/sketchy-toy.jpg, an original generated product shot. ?frame=drawn uses the CSS frame below. */
+.toy.photo { transform: none; }
+.toy.photo::before, .toy.photo > .shadow { display: none; }
+.toy.photo::after {
   inset: 0;
   z-index: -1;
-  background: url('/toy.jpg') center / 100% 100%;
-  clip-path: inset(6.8% 6.32% 6.86% 6.15% round .65cqw);
+  background: url('/sketchy-toy.jpg') center / 100% 100%;
+}
+.toy.photo canvas { left: 20.13%; top: 30.71%; width: 58.02%; height: 44.1%; border-radius: 1.8% / 2.8%; }
+.toy.photo .knob { top: 75.21%; width: 12.04%; background: none; box-shadow: none; }
+.toy.photo #horizontal { left: 7.25%; --face-x: 8.25%; }
+.toy.photo #vertical { left: 78.24%; --face-x: 88.95%; }
+.toy.photo .face, .toy.photo .bezel, .toy.photo .glass { display: none; }
+
+/* Drawn frame: glossy molded red plastic, a recessed aluminium-powder screen behind glass,
+   foil lettering and ridged knobs. Lighting comes from the top left throughout. */
+.face {
+  position: absolute;
+  z-index: -1;
+  inset: 6.8% 6.32% 6.86% 6.15%;
+  border-radius: 1.1cqw;
+  background:
+    linear-gradient(172deg, #ffffff38 0, #ffffff12 7%, transparent 16%),
+    radial-gradient(70% 45% at 28% 8%, #ffffff26, transparent 70%),
+    linear-gradient(180deg, transparent 80%, #3a00041f 94%, #3a000440),
+    linear-gradient(90deg, #ffffff10, transparent 5%, transparent 95%, #2a00032e),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.5 .3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(165deg, #f0343a 0%, #dc1d25 35%, #cd141c 70%, #b70f17 100%);
+  box-shadow:
+    inset .16cqw .2cqw .06cqw #ff9a9a99,
+    inset 0 .55cqw .6cqw -.2cqw #ffb3b355,
+    inset -.18cqw -.3cqw .1cqw #5c040a88,
+    inset 0 -.9cqw 1.2cqw -.5cqw #4a020766;
+}
+/* Specular sheen across the upper frame, like light on gloss plastic. */
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 1.2% 2% auto 2%;
+  height: 13%;
+  border-radius: 1cqw 1cqw 40% 40% / 1cqw 1cqw 100% 100%;
+  background: linear-gradient(180deg, #ffffff40, #ffffff0a 70%, transparent);
+  filter: blur(.15cqw);
+}
+.brand {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 4.3%;
+  text-align: center;
+  font: 400 4.7cqw/1.15 Pacifico, 'Brush Script MT', cursive;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, #fff3bf 0%, #f6d36d 30%, #c9922b 55%, #f2cd6a 72%, #a8711d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 .1cqw 0 #6e0a0e) drop-shadow(0 -.05cqw 0 #ff8c8c80) drop-shadow(0 .25cqw .25cqw #4d03084d);
+}
+/* Molded step down to the screen, then the screen itself. */
+.bezel {
+  position: absolute;
+  z-index: -1;
+  left: 17.2%;
+  top: 20.2%;
+  width: 65.4%;
+  height: 56.4%;
+  border-radius: 4.6% / 6.4%;
+  background:
+    radial-gradient(130% 100% at 35% 20%, #ffffff2e, transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.92'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 .42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, #d0d1cc 0%, #c4c5bf 45%, #b8b9b3 100%);
+  background-size: auto, 46px 46px, 64px 64px, auto;
+  box-shadow:
+    0 0 0 .32cqw #a80f16,
+    0 0 0 .5cqw #8d0b11,
+    -.1cqw -.15cqw 0 .55cqw #5a0409aa,
+    .12cqw .2cqw 0 .58cqw #ff8b8f88,
+    inset 0 .9cqw 1.2cqw #0000004d,
+    inset .5cqw 0 .8cqw -.4cqw #00000026,
+    inset 0 -.25cqw .4cqw #ffffff4d;
+}
+/* Glass over the screen: a soft diagonal glare and a faint edge reflection. */
+.glass {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 17.2%;
+  top: 20.2%;
+  width: 65.4%;
+  height: 56.4%;
+  border-radius: 4.6% / 6.4%;
+  background:
+    linear-gradient(115deg, transparent 18%, #ffffff1f 26%, #ffffff0a 38%, transparent 44%),
+    linear-gradient(115deg, transparent 52%, #ffffff12 56%, transparent 62%),
+    radial-gradient(140% 120% at 50% 0%, transparent 62%, #0000001a);
+  box-shadow: inset 0 .12cqw 0 #ffffff59;
+}
+.toy.photo .glass { display: none; }
+/* Soft contact shadow on the surface under the toy. */
+.toy > .shadow {
+  position: absolute;
+  z-index: -3;
+  left: 9%;
+  right: 7%;
+  bottom: 2.2%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #00000047, #0000001f 60%, transparent);
+  filter: blur(.6cqw);
 }
 
 canvas, button { position: absolute; touch-action: none; }
@@ -66,13 +172,34 @@ button {
   background: linear-gradient(160deg,#faf9fc,#c3bfc8 78%,#938e96);
   box-shadow: .18cqw .45cqw .48cqw #3a030a85;
 }
+/* Drawn knobs: a short white cylinder with a ridged rim and a shallow dished cap. */
+.toy:not(.photo) .knob {
+  background: linear-gradient(90deg, #a9a5ae, #e9e7ec 30%, #f7f6f9 45%, #d3d0d7 75%, #8f8b94);
+  box-shadow:
+    0 .2cqw 0 #c9c6cd,
+    0 .45cqw 0 #b3afb8,
+    0 .55cqw .1cqw #8b8790,
+    .3cqw 1.3cqw 1.1cqw #3a020999,
+    .1cqw .5cqw .35cqw #4a050b66;
+}
 .knob::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url('/toy.jpg') var(--face-x) 90.1% / 888.89% 737.78%;
+  background:
+    radial-gradient(circle at 50% 50%, #b4b0b9 0 2.6%, #d8d5dc 3.4%, transparent 4.4%),
+    radial-gradient(circle at 40% 34%, #ffffff 0%, #fbfafc 26%, #ecebef 50%, #dcdae0 64%, transparent 65.5%),
+    radial-gradient(circle, transparent 64%, #0000001f 66%, transparent 69%),
+    radial-gradient(circle at 50% 50%, transparent 80%, #00000026 93%, #0000004d 100%),
+    repeating-conic-gradient(from 0deg, #fdfcff 0 2.2deg, #c9c5ce 2.6deg 4.6deg, #fdfcff 5deg);
+  box-shadow: inset .2cqw .25cqw .2cqw #ffffffcc, inset -.25cqw -.35cqw .35cqw #6d697366;
   transform: translateY(-6%) rotate(var(--angle, 0deg));
+}
+.toy.photo .knob::before {
+  background: url('/sketchy-toy.jpg') var(--face-x) 87.98% / 830.6% 689.4%;
+  box-shadow: none;
+  transform: scale(1.06) rotate(var(--angle, 0deg));
 }
 .knob:active { cursor: grabbing; }
 #horizontal { left: 7.1%; --face-x: 8%; }

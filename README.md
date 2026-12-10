@@ -2,6 +2,9 @@
 
 A virtual one-line drawing toy that people and AI agents share over MCP, plus a benchmark that asks models to draw with it: two knobs, one unbroken line, a 320×200 screen and no undo.
 
+<p align="center"><img src="docs/screenshots/desk-pelican.png" alt="The Sketchy Etch drawing desk in a browser, showing Gemini 4 Neon's drawing of a pelican riding a bicycle" width="720"></p>
+<p align="center"><em>Gemini 4 Neon's best “pelican riding a bicycle” (judged 9.7/10 for correctness), drawn in 321 knob moves and replayed on the local drawing desk.</em></p>
+
 **[See the results →](https://trippuroskie.github.io/sketchy-etch/)** Seven models, six prompts, three runs each, with every drawing scored by three vision-model judges and replayable stroke by stroke.
 
 ![Results overview: correctness against cost per drawing, and the leaderboard](docs/screenshots/overview.png)
@@ -31,7 +34,7 @@ Unofficial and small: 126 drawings, judges drawn from the models under test, pro
 
 One local drawing desk shared by browsers and MCP clients. Requires Node.js 22 or later.
 
-The desk renders its frame from a photo of a classic red drawing toy at `public/toy.jpg`, which isn't included in this repo. Add your own image there (any front-on photo, 1500×1245) before running it.
+The toy's frame is `public/sketchy-toy.jpg`, an original AI-generated product shot (Gemini) cropped to 1500×1245; the drawing screen and knobs are positioned over it in `public/style.css`. Add `?frame=drawn` to the URL for the CSS-drawn frame instead.
 
 ### Run the drawing desk
 

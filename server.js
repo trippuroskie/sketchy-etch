@@ -16,15 +16,17 @@ const command = z.discriminatedUnion('action', [
   z.object({ action: z.literal('stroke'), to: point }),
   z.object({ action: z.literal('clear') })
 ]);
-const files = new Map([['/toy.jpg',['toy.jpg','image/jpeg']], ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']], ['/style.css',['style.css','text/css']]]);
+const files = new Map([['/sketchy-toy.jpg',['sketchy-toy.jpg','image/jpeg']], ['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']], ['/style.css',['style.css','text/css']]]);
 http.createServer(async (req, res) => {
   const send = (code, type, body) => { res.writeHead(code, {'Content-Type': type, 'Cache-Control':'no-store'}); res.end(body); };
   if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin))
     return send(403,'text/plain','Local requests only');
+  const path = req.url.split("?")[0];
   try {
-    if (req.method === 'GET' && files.has(req.url)) {
-      const [name, type] = files.get(req.url);
-      return send(200,type,await readFile(new URL('./public/' + name, import.meta.url)));
+    if (req.method === 'GET' && files.has(path)) {
+      const [name, type] = files.get(path);
+      const body = await readFile(new URL('./public/' + name, import.meta.url)).catch(() => null);
+      return body ? send(200,type,body) : send(404,'text/plain','Not found');
     }
     if (req.method === 'GET' && req.url === '/state') return send(200,'application/json',snapshot());
     if (req.method === 'GET' && req.url === '/events') {

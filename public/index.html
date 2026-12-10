@@ -4,11 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sketchy Etch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="toy" aria-label="Sketchy Etch">
+    <div class="shadow" aria-hidden="true"></div>
+    <div class="face" aria-hidden="true"><span class="brand">Sketchy Etch</span></div>
+    <div class="bezel" aria-hidden="true"></div>
     <canvas width="320" height="200" aria-label="Shared drawing screen. Drag to draw, use the arrow keys, or double-click to erase."></canvas>
+    <div class="glass" aria-hidden="true"></div>
     <button class="knob" id="horizontal" aria-label="Horizontal knob. Drag sideways or use the left and right arrow keys."></button>
     <button class="knob" id="vertical" aria-label="Vertical knob. Drag vertically or use the up and down arrow keys."></button>
     <button id="clear" aria-label="Clear drawing"></button>

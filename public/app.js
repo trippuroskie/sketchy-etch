@@ -1,3 +1,9 @@
+// Use the photo frame (public/sketchy-toy.jpg); ?frame=drawn forces the CSS-drawn frame.
+if (new URLSearchParams(location.search).get('frame') !== 'drawn') {
+  const photo = new Image();
+  photo.onload = () => document.querySelector('.toy').classList.add('photo');
+  photo.src = '/sketchy-toy.jpg';
+}
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const status = document.querySelector('#status');
